@@ -1,5 +1,5 @@
 name: Suggestion
-description: An idea or change for Create: Stuff 'N Additions Jetpack Curio Compat
+description: "An idea or change for Create: Stuff 'N Additions Jetpack Curio Compat"
 labels: [enhancement]
 body:
   - type: textarea
