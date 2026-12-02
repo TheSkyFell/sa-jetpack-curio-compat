@@ -1,6 +1,10 @@
 package com.mintmachine.jetpackcompat.client;
 
-import static com.mintmachine.jetpackcompat.JetpackItems.*;
+import static com.mintmachine.jetpackcompat.JetpackItems.BODY_SLOT;
+import static com.mintmachine.jetpackcompat.JetpackItems.NJ_JETPACK;
+import static com.mintmachine.jetpackcompat.JetpackItems.curioStacks;
+import static com.mintmachine.jetpackcompat.JetpackItems.idOf;
+import static com.mintmachine.jetpackcompat.JetpackItems.isChestJetpack;
 
 import com.mintmachine.jetpackcompat.JetpackCurioCompat;
 import com.mintmachine.jetpackcompat.NjFlight;
@@ -10,6 +14,7 @@ import de.fabenet.createnj.init.CreateNjModKeyMappings;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -47,7 +52,7 @@ public final class JetpackCurioCompatClient {
             return;
         }
 
-        String chestId = idOf(player.getItemBySlot(EquipmentSlot.CHEST));
+        ResourceLocation chestId = idOf(player.getItemBySlot(EquipmentSlot.CHEST));
         ItemStack jetpack = isChestJetpack(chestId) ? null : bodyNjJetpack(player);
         KeyMapping fly = CreateNjModKeyMappings.FLY;
         boolean down = jetpack != null && fly != null && fly.isDown();

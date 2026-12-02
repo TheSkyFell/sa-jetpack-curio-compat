@@ -10,9 +10,9 @@ import net.minecraft.world.item.ItemStack;
  * it moves the player. Only touched when create_nj is installed.
  */
 public final class NjFlight {
-    private NjFlight() {}
-
     private static boolean failed;
+
+    private NjFlight() {}
 
     public static void tick(Player player, ItemStack jetpack, boolean flying) {
         if (failed) {
