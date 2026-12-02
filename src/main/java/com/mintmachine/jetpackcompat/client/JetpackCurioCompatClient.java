@@ -1,6 +1,10 @@
 package com.mintmachine.jetpackcompat.client;
 
-import static com.mintmachine.jetpackcompat.JetpackItems.*;
+import static com.mintmachine.jetpackcompat.JetpackItems.BODY_SLOT;
+import static com.mintmachine.jetpackcompat.JetpackItems.NJ_JETPACK;
+import static com.mintmachine.jetpackcompat.JetpackItems.curioStacks;
+import static com.mintmachine.jetpackcompat.JetpackItems.idOf;
+import static com.mintmachine.jetpackcompat.JetpackItems.isChestJetpack;
 
 import com.mintmachine.jetpackcompat.JetpackCurioCompat;
 import com.mintmachine.jetpackcompat.NjFlight;
@@ -10,6 +14,7 @@ import de.fabenet.createnj.init.CreateNjModKeyMappings;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -31,7 +36,9 @@ public final class JetpackCurioCompatClient {
     private static boolean lastSent;
 
     public JetpackCurioCompatClient() {
-        if (ModList.get().isLoaded("create_nj")) NeoForge.EVENT_BUS.addListener(JetpackCurioCompatClient::onClientTick);
+        if (ModList.get().isLoaded("create_nj")) {
+            NeoForge.EVENT_BUS.addListener(JetpackCurioCompatClient::onClientTick);
+        }
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
@@ -41,9 +48,11 @@ public final class JetpackCurioCompatClient {
             lastSent = false;
             return;
         }
-        if (mc.isPaused()) return;
+        if (mc.isPaused()) {
+            return;
+        }
 
-        String chestId = idOf(player.getItemBySlot(EquipmentSlot.CHEST));
+        ResourceLocation chestId = idOf(player.getItemBySlot(EquipmentSlot.CHEST));
         ItemStack jetpack = isChestJetpack(chestId) ? null : bodyNjJetpack(player);
         KeyMapping fly = CreateNjModKeyMappings.FLY;
         boolean down = jetpack != null && fly != null && fly.isDown();
@@ -51,13 +60,17 @@ public final class JetpackCurioCompatClient {
             PacketDistributor.sendToServer(new NjFlyPayload(down));
             lastSent = down;
         }
-        if (jetpack == null) return;
+        if (jetpack == null) {
+            return;
+        }
         NjFlight.tick(player, jetpack, down);
     }
 
     private static ItemStack bodyNjJetpack(LocalPlayer player) {
         for (ItemStack s : curioStacks(player, BODY_SLOT)) {
-            if (NJ_JETPACK.equals(idOf(s))) return s;
+            if (NJ_JETPACK.equals(idOf(s))) {
+                return s;
+            }
         }
         return null;
     }
