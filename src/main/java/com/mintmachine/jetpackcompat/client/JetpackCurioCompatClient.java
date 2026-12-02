@@ -31,7 +31,9 @@ public final class JetpackCurioCompatClient {
     private static boolean lastSent;
 
     public JetpackCurioCompatClient() {
-        if (ModList.get().isLoaded("create_nj")) NeoForge.EVENT_BUS.addListener(JetpackCurioCompatClient::onClientTick);
+        if (ModList.get().isLoaded("create_nj")) {
+            NeoForge.EVENT_BUS.addListener(JetpackCurioCompatClient::onClientTick);
+        }
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
@@ -41,7 +43,9 @@ public final class JetpackCurioCompatClient {
             lastSent = false;
             return;
         }
-        if (mc.isPaused()) return;
+        if (mc.isPaused()) {
+            return;
+        }
 
         String chestId = idOf(player.getItemBySlot(EquipmentSlot.CHEST));
         ItemStack jetpack = isChestJetpack(chestId) ? null : bodyNjJetpack(player);
@@ -51,13 +55,17 @@ public final class JetpackCurioCompatClient {
             PacketDistributor.sendToServer(new NjFlyPayload(down));
             lastSent = down;
         }
-        if (jetpack == null) return;
+        if (jetpack == null) {
+            return;
+        }
         NjFlight.tick(player, jetpack, down);
     }
 
     private static ItemStack bodyNjJetpack(LocalPlayer player) {
         for (ItemStack s : curioStacks(player, BODY_SLOT)) {
-            if (NJ_JETPACK.equals(idOf(s))) return s;
+            if (NJ_JETPACK.equals(idOf(s))) {
+                return s;
+            }
         }
         return null;
     }

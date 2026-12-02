@@ -34,7 +34,9 @@ public final class JetpackItems {
     public static final String BODY_SLOT = "body";
 
     public static String idOf(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) return "";
+        if (stack == null || stack.isEmpty()) {
+            return "";
+        }
         ResourceLocation key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return key.toString();
     }
@@ -56,7 +58,9 @@ public final class JetpackItems {
                     IDynamicStackHandler stacks = handler.getStacks();
                     for (int i = 0; i < stacks.getSlots(); i++) {
                         ItemStack s = stacks.getStackInSlot(i);
-                        if (!s.isEmpty()) out.add(s);
+                        if (!s.isEmpty()) {
+                            out.add(s);
+                        }
                     }
                 });
         return out;

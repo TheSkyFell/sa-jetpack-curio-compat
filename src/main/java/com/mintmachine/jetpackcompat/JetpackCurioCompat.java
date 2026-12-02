@@ -52,8 +52,11 @@ public final class JetpackCurioCompat {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(NjFlyPayload.TYPE, NjFlyPayload.STREAM_CODEC, (payload, context) -> {
             UUID id = context.player().getUUID();
-            if (payload.down()) FLYING.add(id);
-            else FLYING.remove(id);
+            if (payload.down()) {
+                FLYING.add(id);
+            } else {
+                FLYING.remove(id);
+            }
         });
     }
 
@@ -62,7 +65,9 @@ public final class JetpackCurioCompat {
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player) JetpackRefuel.tick(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            JetpackRefuel.tick(player);
+        }
     }
 
     // A key held at logout must not leave the jetpack thrusting on the next login

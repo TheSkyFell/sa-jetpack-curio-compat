@@ -15,13 +15,19 @@ public final class NjFlight {
     private static boolean failed;
 
     public static void tick(Player player, ItemStack jetpack, boolean flying) {
-        if (failed) return;
-        if (JetpackItems.getFlag(jetpack, "flight") != flying) JetpackItems.setFlag(jetpack, "flight", flying);
+        if (failed) {
+            return;
+        }
+        if (JetpackItems.getFlag(jetpack, "flight") != flying) {
+            JetpackItems.setFlag(jetpack, "flight", flying);
+        }
         try {
-            JetpackTickEventProcedure.execute(player.level(), player.getX(), player.getY(), player.getZ(), player, jetpack);
+            JetpackTickEventProcedure.execute(player.level(), player.getX(), player.getY(), player.getZ(), player,
+                    jetpack);
         } catch (LinkageError e) {
             failed = true;
-            JetpackCurioCompat.LOG.error("[{}] create_nj's JetpackTickEventProcedure isn't usable, so the Netherite Jetpack "
+            JetpackCurioCompat.LOG.error(
+                    "[{}] create_nj's JetpackTickEventProcedure isn't usable, so the Netherite Jetpack "
                     + "won't fly from the Curios Body slot: {}", JetpackCurioCompat.MOD_ID, e.toString());
         }
     }
