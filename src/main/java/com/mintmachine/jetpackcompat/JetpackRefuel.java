@@ -7,7 +7,6 @@ import static com.mintmachine.jetpackcompat.JetpackItems.FILLING_TANKS;
 import static com.mintmachine.jetpackcompat.JetpackItems.FUELING_TANKS;
 import static com.mintmachine.jetpackcompat.JetpackItems.NJ_EXOSKELETON;
 import static com.mintmachine.jetpackcompat.JetpackItems.NJ_JETPACK;
-import static com.mintmachine.jetpackcompat.JetpackItems.SA_JETPACKS;
 import static com.mintmachine.jetpackcompat.JetpackItems.TANK_SLOT;
 import static com.mintmachine.jetpackcompat.JetpackItems.curioStacks;
 import static com.mintmachine.jetpackcompat.JetpackItems.getNumber;
@@ -33,13 +32,17 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
-/** Server side, every player tick: refuelling from tanks, and body-slot Netherite Jetpack flight. */
+/**
+ * Server side, every player tick: create_nj's Netherite Jetpack and Exoskeleton refuel from Stuff 'N Additions
+ * tanks, and a body-slot Netherite Jetpack flies. (Stuff 'N Additions' own jetpacks need no refuelling here: from
+ * create_sa 2.1.5 its tanks fill any jetpack in the chest or a Curios slot themselves, from the inventory or any
+ * Curios slot.)
+ */
 final class JetpackRefuel {
     static final int NJ_MAX = 6400;          // create_nj's tagFuel/tagWater capacity
     static final double MB_PER_UNIT = 10;    // 1 old tagStock point
-    static final int STEP_MB = 10;           // per tank per tick, as in Curios Jetpacks
+    static final int STEP_MB = 10;           // per tank per tick
     static final int CREATIVE_NJ_UNITS = 64; // like create_nj's own creative tank code
-    static final int CREATIVE_SA_MB = 500;   // like Curios Jetpacks
     static final int MAIN_INVENTORY = 36;
     /** The two numbers create_nj keeps on its jetpack and exoskeleton. */
     private static final String[] NJ_KEYS = {"tagFuel", "tagWater"};
@@ -52,40 +55,31 @@ final class JetpackRefuel {
         // Looked up once for the three slot types read below
         Optional<ICuriosItemHandler> curios = CuriosApi.getCuriosInventory(player);
         ItemStack bodyNj = null;
-        List<ItemStack> bodySa = new ArrayList<>();
         for (ItemStack s : curioStacks(curios, BODY_SLOT)) {
-            ResourceLocation id = idOf(s);
-            if (NJ_JETPACK.equals(id) && bodyNj == null) {
+            if (NJ_JETPACK.equals(idOf(s))) {
                 bodyNj = s;
-            } else if (SA_JETPACKS.contains(id)) {
-                bodySa.add(s);
+                break;
             }
         }
         boolean chestNj = NJ_JETPACK.equals(chestId) || NJ_EXOSKELETON.equals(chestId);
-        if (!chestNj && bodyNj == null && bodySa.isEmpty()) {
+        if (!chestNj && bodyNj == null) {
             return;
         }
 
-        List<ItemStack> tankSlot = tanksIn(curioStacks(curios, TANK_SLOT));
-        if (chestNj || bodyNj != null) {
-            List<ItemStack> njTanks = new ArrayList<>();
-            for (int i = 0; i < MAIN_INVENTORY; i++) {
-                ItemStack s = player.getInventory().getItem(i);
-                if (isTank(idOf(s))) {
-                    njTanks.add(s);
-                }
-            }
-            njTanks.addAll(tanksIn(curioStacks(curios, BELT_SLOT)));
-            njTanks.addAll(tankSlot);
-            if (chestNj) {
-                refuelNj(chest, njTanks);
-            }
-            if (bodyNj != null) {
-                refuelNj(bodyNj, njTanks);
+        List<ItemStack> njTanks = new ArrayList<>();
+        for (int i = 0; i < MAIN_INVENTORY; i++) {
+            ItemStack s = player.getInventory().getItem(i);
+            if (isTank(idOf(s))) {
+                njTanks.add(s);
             }
         }
-        for (ItemStack jetpack : bodySa) {
-            refuelSaFromTankSlot(jetpack, tankSlot);
+        njTanks.addAll(tanksIn(curioStacks(curios, BELT_SLOT)));
+        njTanks.addAll(tanksIn(curioStacks(curios, TANK_SLOT)));
+        if (chestNj) {
+            refuelNj(chest, njTanks);
+        }
+        if (bodyNj != null) {
+            refuelNj(bodyNj, njTanks);
         }
 
         if (bodyNj != null && !isChestJetpack(chestId) && JetpackCurioCompat.createNjLoaded) {
@@ -165,51 +159,6 @@ final class JetpackRefuel {
             int got = drainTank(tank, fueling ? Fluids.LAVA : Fluids.WATER, want);
             if (got > 0) {
                 setNumber(item, key, njClamp(cur + got / MB_PER_UNIT));
-            }
-        }
-    }
-
-    // --- Tank slot -> body-slot Stuff 'N Additions jetpack (fluid handler to fluid handler) -------------------
-    // The jetpack's own handler refuses a fluid it can't take, so no tag check is needed
-
-    private static void moveFluid(ItemStack tank, ItemStack jetpack, Fluid fluid, int mb) {
-        IFluidHandlerItem from = fluidHandler(tank);
-        IFluidHandlerItem to = fluidHandler(jetpack);
-        if (from == null || to == null) {
-            return;
-        }
-        FluidStack req = offer(from, fluid, mb);
-        if (req == null) {
-            return;
-        }
-        int fits = to.fill(req, IFluidHandler.FluidAction.SIMULATE);
-        if (fits <= 0) {
-            return;
-        }
-        FluidStack drained = from.drain(req.copyWithAmount(Math.min(fits, req.getAmount())),
-                IFluidHandler.FluidAction.EXECUTE);
-        if (!drained.isEmpty()) {
-            to.fill(drained, IFluidHandler.FluidAction.EXECUTE);
-        }
-    }
-
-    private static void refuelSaFromTankSlot(ItemStack jetpack, List<ItemStack> tanks) {
-        for (ItemStack tank : tanks) {
-            ResourceLocation id = idOf(tank);
-            if (CREATIVE_TANK.equals(id)) {
-                IFluidHandlerItem to = fluidHandler(jetpack);
-                if (to == null) {
-                    continue;
-                }
-                to.fill(new FluidStack(Fluids.LAVA, CREATIVE_SA_MB), IFluidHandler.FluidAction.EXECUTE);
-                to.fill(new FluidStack(Fluids.WATER, CREATIVE_SA_MB), IFluidHandler.FluidAction.EXECUTE);
-                continue;
-            }
-            if (FUELING_TANKS.contains(id)) {
-                moveFluid(tank, jetpack, Fluids.LAVA, STEP_MB);
-            }
-            if (FILLING_TANKS.contains(id)) {
-                moveFluid(tank, jetpack, Fluids.WATER, STEP_MB);
             }
         }
     }
