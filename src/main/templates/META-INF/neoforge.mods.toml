@@ -11,7 +11,7 @@ displayURL="https://github.com/TheSkyFell/sa-jetpack-curio-compat"
 authors="${mod_authors}"
 credits="Made for the Create: Mint & Machine modpack"
 description='''
-Fills the gaps between Create Stuff 'N Additions, Create SA Curios Jetpacks and Create Stuff & Netherite Additions. Adds a Curios Tank slot that refuels a jetpack worn in the Body slot; lets the Netherite Jetpack and Netherite Exoskeleton refuel from Stuff 'N Additions tanks in the inventory, Belt slot or Tank slot; and lets the Netherite Jetpack fly from the Curios Body slot.
+Curios support for the jetpacks of Create Stuff 'N Additions 2.1.5 and Create Stuff & Netherite Additions, in place of Create SA Curios Jetpacks. Every jetpack goes in the Curios Body slot, including Stuff 'N Additions' Curios Jetpack (moved from the Back slot); the copper, andesite, brass and netherite jetpacks fly and show from there and give their armour while the chest slot is empty. Adds a Curios Tank slot for Stuff 'N Additions tanks, lets the Netherite Jetpack and Netherite Exoskeleton refuel from those tanks, and lets the Netherite Jetpack fly from the Body slot.
 '''
 
 [[dependencies.${mod_id}]]
@@ -38,7 +38,7 @@ Fills the gaps between Create Stuff 'N Additions, Create SA Curios Jetpacks and 
 [[dependencies.${mod_id}]]
     modId="create_sa"
     type="required"
-    versionRange="[0,)"
+    versionRange="[2.1.5,)"
     ordering="NONE"
     side="BOTH"
 
@@ -49,9 +49,11 @@ Fills the gaps between Create Stuff 'N Additions, Create SA Curios Jetpacks and 
     ordering="NONE"
     side="BOTH"
 
+# Broken by create_sa 2.1.5; this mod does its job now
 [[dependencies.${mod_id}]]
     modId="create_sa_curios_jetpacks"
-    type="optional"
+    type="discouraged"
+    reason="Create SA Curios Jetpacks doesn't work with Create Stuff 'N Additions 2.1.5, and this mod now does its job. Remove it."
     versionRange="[0,)"
     ordering="NONE"
     side="BOTH"

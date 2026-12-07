@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    { "id": "create_sa:copper_jetpack_chestplate", "required": false },
+    { "id": "create_sa:andesite_jetpack_chestplate", "required": false },
+    { "id": "create_sa:brass_jetpack_chestplate", "required": false },
+    { "id": "create_sa:netherite_jetpack_chestplate", "required": false },
+    { "id": "create_sa:curios_jetpack", "required": false },
     { "id": "create_nj:netherite_jetpack_chestplate", "required": false }
   ]
 }

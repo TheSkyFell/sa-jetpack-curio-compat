@@ -9,6 +9,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -26,7 +28,7 @@ public final class JetpackItems {
     public static final Set<ResourceLocation> FILLING_TANKS = ids(
             "create_sa:small_filling_tank", "create_sa:medium_filling_tank", "create_sa:large_filling_tank");
     public static final ResourceLocation CREATIVE_TANK = ResourceLocation.parse("create_sa:creative_filling_tank");
-    /** The jetpacks Curios Jetpacks flies from the body slot (its JETPACKS map). */
+    /** Stuff 'N Additions' chestplate jetpacks, which this mod flies and draws from the Curios Body slot. */
     public static final Set<ResourceLocation> SA_JETPACKS = ids(
             "create_sa:copper_jetpack_chestplate", "create_sa:andesite_jetpack_chestplate",
             "create_sa:brass_jetpack_chestplate", "create_sa:netherite_jetpack_chestplate");
@@ -62,6 +64,11 @@ public final class JetpackItems {
 
     public static boolean isChestJetpack(ResourceLocation id) {
         return NJ_JETPACK.equals(id) || SA_JETPACKS.contains(id);
+    }
+
+    /** True if the chest armour slot holds a jetpack, which then flies instead of a body-slot one. */
+    public static boolean chestHoldsJetpack(LivingEntity entity) {
+        return isChestJetpack(idOf(entity.getItemBySlot(EquipmentSlot.CHEST)));
     }
 
     /** The non-empty stacks in one of the player's Curios slot types (empty if the slot type doesn't exist). */

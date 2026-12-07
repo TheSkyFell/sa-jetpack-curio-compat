@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -19,14 +20,19 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * Fills the gaps between Create SA Curios Jetpacks, Create Stuff 'N Additions (create_sa) and Create Stuff &amp;
- * Netherite Additions (create_nj):
+ * Curios support for the jetpacks of Create Stuff 'N Additions (create_sa, 2.1.5 or later) and Create Stuff &amp;
+ * Netherite Additions (create_nj), in place of Create SA Curios Jetpacks, which create_sa 2.1.5 broke:
  * <ol>
- * <li>A Curios "tank" slot (2 slots, for Stuff 'N Additions' tanks) that refuels a jetpack worn in the Curios Body
- * slot, at the same rate Curios Jetpacks uses for inventory and belt tanks: 10 mB per tank per tick.</li>
+ * <li>Every jetpack goes in the Curios Body slot (1 slot): Stuff 'N Additions' copper, andesite, brass and netherite
+ * jetpacks, its Curios Jetpack (moved there from the Back slot) and the Netherite Jetpack. The data files set the
+ * slot and item tags.</li>
+ * <li>The Stuff 'N Additions jetpacks fly ({@link BodyJetpackFlight}) and are drawn (client) from the body slot, and
+ * give their armour while the chest slot is empty ({@link BodyJetpackArmor}).</li>
+ * <li>A Curios Tank slot (2 slots) for Stuff 'N Additions' tanks. create_sa 2.1.5 tanks refuel any jetpack in a Curios
+ * slot themselves, from any Curios slot, so the tank slot needs no code for those.</li>
  * <li>The Netherite Jetpack and Netherite Exoskeleton refuel from Stuff 'N Additions' tanks in the inventory, the
- * Belt slot or the Tank slot. create_nj reads the tanks' old "tagStock" number, which create_sa 2.1.4b no longer
- * uses, so without this they never refuel.</li>
+ * Belt slot or the Tank slot. create_nj reads the tanks' old "tagStock" number, which create_sa no longer uses
+ * (since 2.1.4b), so without this they never refuel.</li>
  * <li>The Netherite Jetpack flies from the Curios Body slot.</li>
  * </ol>
  */
@@ -39,9 +45,17 @@ public final class JetpackCurioCompat {
     private static final Set<UUID> FLYING = ConcurrentHashMap.newKeySet();
 
     static boolean createNjLoaded;
+    /** Create SA Curios Jetpacks adds its own body-slot armour; with it installed, this mod adds none. */
+    private static boolean bodyArmor;
 
     public JetpackCurioCompat(IEventBus modBus) {
         createNjLoaded = ModList.get().isLoaded("create_nj");
+        bodyArmor = !ModList.get().isLoaded("create_sa_curios_jetpacks");
+        if (!bodyArmor) {
+            LOG.warn("Create SA Curios Jetpacks is installed. It doesn't work with Create SA 2.1.5, and this mod now "
+                    + "does its job: remove it.");
+        }
+        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(BodyJetpackFlight::register));
         modBus.addListener(JetpackCurioCompat::registerPayloads);
         NeoForge.EVENT_BUS.addListener(JetpackCurioCompat::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(JetpackCurioCompat::onLoggedIn);
@@ -67,6 +81,9 @@ public final class JetpackCurioCompat {
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             JetpackRefuel.tick(player);
+            if (bodyArmor) {
+                BodyJetpackArmor.tick(player);
+            }
         }
     }
 

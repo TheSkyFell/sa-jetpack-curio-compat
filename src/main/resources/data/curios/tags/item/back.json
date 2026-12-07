@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [],
+  "remove": [
+    { "id": "create_sa:curios_jetpack", "required": false }
+  ]
+}
