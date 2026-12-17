@@ -2,7 +2,7 @@ package com.mintmachine.jetpackcompat.client;
 
 import static com.mintmachine.jetpackcompat.JetpackItems.JETPACK_SLOT;
 import static com.mintmachine.jetpackcompat.JetpackItems.NJ_JETPACK;
-import static com.mintmachine.jetpackcompat.JetpackItems.accessoryStacks;
+import static com.mintmachine.jetpackcompat.JetpackItems.curioStacks;
 import static com.mintmachine.jetpackcompat.JetpackItems.idOf;
 import static com.mintmachine.jetpackcompat.JetpackItems.isChestJetpack;
 
@@ -27,9 +27,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Client half. Draws Stuff 'N Additions jetpacks worn in the Jetpack slot ({@link JetpackSlotRenderer}).
+ * Client half. Draws Stuff 'N Additions jetpacks worn in the Curios Jetpack slot ({@link JetpackSlotRenderer}).
  *
- * <p>Also lets the Netherite Jetpack fly from the Jetpack slot. create_nj's fly key (Space by default)
+ * <p>Also lets the Netherite Jetpack fly from the Curios Jetpack slot. create_nj's fly key (Space by default)
  * only switches on a jetpack in the chest armour slot. While a Jetpack-slot Netherite Jetpack is worn (and the chest
  * slot holds no jetpack), this reads the same key, tells the server when it changes, sets the jetpack's "flight" flag
  * on this client's copy so thrust starts without waiting for the server, and runs create_nj's jetpack tick every
@@ -72,7 +72,7 @@ public final class JetpackCurioCompatClient {
     }
 
     private static ItemStack slotNjJetpack(LocalPlayer player) {
-        for (ItemStack s : accessoryStacks(player, JETPACK_SLOT)) {
+        for (ItemStack s : curioStacks(player, JETPACK_SLOT)) {
             if (NJ_JETPACK.equals(idOf(s))) {
                 return s;
             }

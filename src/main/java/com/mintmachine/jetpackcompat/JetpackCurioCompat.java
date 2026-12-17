@@ -20,23 +20,24 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * Accessories support for the jetpacks of Create Stuff 'N Additions (create_sa, 2.1.5 or later) and Create Stuff
- * &amp; Netherite Additions (create_nj), in place of Create SA Curios Jetpacks, which create_sa 2.1.5 broke:
+ * Curios support for the jetpacks of Create Stuff 'N Additions (create_sa, 2.1.5 or later) and Create Stuff &amp;
+ * Netherite Additions (create_nj), in place of Create SA Curios Jetpacks, which create_sa 2.1.5 broke:
  * <ol>
- * <li>Every jetpack goes in the Accessories Jetpack slot (1 slot): Stuff 'N Additions' copper, andesite, brass and
- * netherite jetpacks, its Curios Jetpack (moved there from the Back slot) and the Netherite Jetpack. The data files
- * set the slot and item tags.</li>
- * <li>The Stuff 'N Additions jetpacks fly ({@link JetpackSlotFlight}) and are drawn (client) from the Jetpack slot,
- * and give their armour while the chest slot is empty ({@link JetpackSlotArmor}).</li>
- * <li>An Accessories Tank slot (2 slots) for Stuff 'N Additions' tanks. create_sa 2.1.5 tanks refuel any jetpack in a
- * Curios slot themselves, from any Curios slot, so the tank slot needs no code for those. With the Accessories
- * Compatibility Layer, every Accessories slot counts as a Curios slot to create_sa.</li>
+ * <li>Every jetpack goes in the Curios Jetpack slot (1 slot): Stuff 'N Additions' copper, andesite, brass and netherite
+ * jetpacks, its Curios Jetpack (moved there from the Back slot) and the Netherite Jetpack. The data files set the
+ * slot and item tags.</li>
+ * <li>The Stuff 'N Additions jetpacks fly ({@link JetpackSlotFlight}) and are drawn (client) from the Jetpack slot, and
+ * give their armour while the chest slot is empty ({@link JetpackSlotArmor}).</li>
+ * <li>A Curios Tank slot (2 slots) for Stuff 'N Additions' tanks. create_sa 2.1.5 tanks refuel any jetpack in a Curios
+ * slot themselves, from any Curios slot, so the tank slot needs no code for those.</li>
  * <li>The Netherite Jetpack and Netherite Exoskeleton refuel from Stuff 'N Additions' tanks in the inventory, the
  * Belt slot or the Tank slot. create_nj reads the tanks' old "tagStock" number, which create_sa no longer uses
  * (since 2.1.4b), so without this they never refuel.</li>
- * <li>The Netherite Jetpack flies from the Jetpack slot.</li>
+ * <li>The Netherite Jetpack flies from the Curios Jetpack slot.</li>
  * </ol>
- * Up to 1.1.0 this used Curios, with the jetpacks in Curios' Body slot.
+ * With Accessories and the Accessories Compatibility Layer, both slots are Accessories slots: the layer turns the Curios
+ * slots, tags, item tick and renderer into Accessories ones, and the mod's own Accessories slot files give them their
+ * size, icon and group. Without Accessories those files are ignored.
  */
 @Mod(JetpackCurioCompat.MOD_ID)
 public final class JetpackCurioCompat {
@@ -47,7 +48,7 @@ public final class JetpackCurioCompat {
     private static final Set<UUID> FLYING = ConcurrentHashMap.newKeySet();
 
     static boolean createNjLoaded;
-    /** Create SA Curios Jetpacks adds its own body-slot armour; with it installed, this mod adds none. */
+    /** Create SA Curios Jetpacks adds its own Jetpack-slot armour; with it installed, this mod adds none. */
     private static boolean slotArmor;
 
     public JetpackCurioCompat(IEventBus modBus) {

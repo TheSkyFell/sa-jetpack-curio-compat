@@ -1,0 +1,8 @@
+{
+  "size": 1,
+  "order": 82,
+  "icon": "sa_jetpack_curio_compat:slot/jetpack",
+  "validators": [
+    "curios:tag"
+  ]
+}

@@ -8,9 +8,6 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
 
-import io.wispforest.accessories.api.AccessoriesAPI;
-import io.wispforest.accessories.api.Accessory;
-import io.wispforest.accessories.api.slot.SlotReference;
 import net.furtitwo.createstuffadditions.item.armor.FuelableChestplateItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -18,23 +15,25 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 /**
- * Flies Stuff 'N Additions' copper, andesite, brass and netherite jetpacks from the Accessories Jetpack slot.
+ * Flies Stuff 'N Additions' copper, andesite, brass and netherite jetpacks from the Curios Jetpack slot.
  *
  * <p>Create SA 2.1.5 runs a jetpack's flight (hover, glide, swim, height limit, fuel use, particles, sound) in
  * {@code FuelableChestplateItem.tickWorn}, which its own item tick calls only for the chest armour slot. This gives
- * those four items an Accessories tick that calls the same method for the Jetpack slot, so they fly exactly as they do
- * from the chest. The fly key needs nothing extra: Create SA already switches flight on when any Curios slot holds an
- * item tagged {@code create_sa:jetpack}, and the Accessories Compatibility Layer shows every Accessories slot to
- * Curios. Create SA's own Curios Jetpack ({@code create_sa:curios_jetpack}) is left to Create SA, which ticks it in
- * whichever slot it's in.
+ * those four items a Curios tick that calls the same method for the Jetpack slot, so they fly exactly as they do from
+ * the chest. The fly key needs nothing extra: Create SA already switches flight on when any Curios slot holds an item
+ * tagged {@code create_sa:jetpack}. Create SA's own Curios Jetpack ({@code create_sa:curios_jetpack}) is left to Create
+ * SA, which ticks it in whichever slot it's in.
  *
- * <p>Accessories ticks on both sides. The local player's client has to run the flight too (movement is client-side),
- * but other players' copies don't: their fly flag isn't sent to this client, so running it would only switch the
- * jetpack's propellers off in the copy the server keeps sending.
+ * <p>Curios ticks on both sides. The local player's client has to run the flight too (movement is client-side), but
+ * other players' copies don't: their fly flag isn't sent to this client, so running it would only switch the jetpack's
+ * propellers off in the copy the server keeps sending.
  */
-final class JetpackSlotFlight implements Accessory {
+final class JetpackSlotFlight implements ICurioItem {
     private final MethodHandle tickWorn;
 
     private JetpackSlotFlight(MethodHandle tickWorn) {
@@ -47,18 +46,18 @@ final class JetpackSlotFlight implements Accessory {
         try {
             tickWorn = findTickWorn(FuelableChestplateItem.class);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            JetpackCurioCompat.LOG.error("Create SA's jetpack flight method wasn't found, so jetpacks won't fly from "
-                    + "the Jetpack slot. This version is made for Create SA 2.1.5.", e);
+            JetpackCurioCompat.LOG.error("Create SA's jetpack flight method wasn't found, so jetpacks won't fly from the "
+                    + "Curios Jetpack slot. This version is made for Create SA 2.1.5.", e);
             return;
         }
-        JetpackSlotFlight accessory = new JetpackSlotFlight(tickWorn);
+        JetpackSlotFlight curio = new JetpackSlotFlight(tickWorn);
         for (ResourceLocation id : SA_JETPACKS) {
             Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(null);
             if (item instanceof FuelableChestplateItem) {
-                AccessoriesAPI.registerAccessory(item, accessory);
+                CuriosApi.registerCurio(item, curio);
             } else {
                 JetpackCurioCompat.LOG.warn("{} isn't a Create SA jetpack in this version; it won't fly from the "
-                        + "Jetpack slot", id);
+                        + "Curios Jetpack slot", id);
             }
         }
     }
@@ -74,8 +73,8 @@ final class JetpackSlotFlight implements Accessory {
     }
 
     @Override
-    public void tick(ItemStack stack, SlotReference reference) {
-        if (!JETPACK_SLOT.equals(reference.slotName()) || !(reference.entity() instanceof Player player)) {
+    public void curioTick(SlotContext slotContext, ItemStack stack) {
+        if (!JETPACK_SLOT.equals(slotContext.identifier()) || !(slotContext.entity() instanceof Player player)) {
             return;
         }
         Level level = player.level();

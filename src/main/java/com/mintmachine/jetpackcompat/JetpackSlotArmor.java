@@ -2,7 +2,7 @@ package com.mintmachine.jetpackcompat;
 
 import static com.mintmachine.jetpackcompat.JetpackItems.JETPACK_SLOT;
 import static com.mintmachine.jetpackcompat.JetpackItems.SA_JETPACKS;
-import static com.mintmachine.jetpackcompat.JetpackItems.accessoryStacks;
+import static com.mintmachine.jetpackcompat.JetpackItems.curioStacks;
 import static com.mintmachine.jetpackcompat.JetpackItems.idOf;
 
 import net.minecraft.core.Holder;
@@ -16,11 +16,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * A Stuff 'N Additions jetpack in the Jetpack slot gives its chestplate armour, toughness and knockback resistance
- * while the chest armour slot is empty, as Create SA Curios Jetpacks did with its default settings. With a chestplate
- * on, it gives none, so it can't be stacked on top of one. Enchantments on the Jetpack-slot jetpack don't apply.
- * Server side; the attributes reach the client by the usual attribute sync. (Accessories doesn't apply an item's own
- * armour modifiers in its slots, so these are the only ones.) The modifier ids keep their 1.1.0 names.
+ * A Stuff 'N Additions jetpack in the Curios Jetpack slot gives its chestplate armour, toughness and knockback
+ * resistance while the chest armour slot is empty, as Create SA Curios Jetpacks did with its default settings. With
+ * a chestplate on, it gives none, so it can't be stacked on top of one. Enchantments on the Jetpack-slot jetpack don't
+ * apply. Server side; the attributes reach the client by the usual attribute sync.
  */
 final class JetpackSlotArmor {
     static final ResourceLocation ARMOR_ID = id("body_jetpack_armor");
@@ -51,7 +50,7 @@ final class JetpackSlotArmor {
     }
 
     private static ItemStack slotJetpack(Player player) {
-        for (ItemStack s : accessoryStacks(player, JETPACK_SLOT)) {
+        for (ItemStack s : curioStacks(player, JETPACK_SLOT)) {
             if (SA_JETPACKS.contains(idOf(s))) {
                 return s;
             }

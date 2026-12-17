@@ -3,7 +3,6 @@ package com.mintmachine.jetpackcompat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -23,7 +22,7 @@ import com.google.gson.JsonParser;
 
 import net.minecraft.resources.ResourceLocation;
 
-/** The Accessories data files: which items go where, and that they agree with the ids the code acts on. */
+/** The Curios data files: which items go where, and that they agree with the ids the code acts on. */
 class DataFilesTest {
     private static final String CURIOS_JETPACK = "create_sa:curios_jetpack";
 
@@ -53,12 +52,12 @@ class DataFilesTest {
 
     @Test
     void everyJetpackGoesInTheJetpackSlot() throws IOException {
-        JsonObject jetpack = read("accessories/tags/item/jetpack.json");
-        assertFalse(jetpack.get("replace").getAsBoolean(), "must add to other mods' jetpack items, not replace them");
+        JsonObject body = read("curios/tags/item/jetpack.json");
+        assertFalse(body.get("replace").getAsBoolean(), "must add to other mods' jetpack items, not replace them");
         Set<String> expected = strings(JetpackItems.SA_JETPACKS);
         expected.add(CURIOS_JETPACK);
         expected.add(JetpackItems.NJ_JETPACK.toString());
-        assertEquals(expected, ids(jetpack, "values"));
+        assertEquals(expected, ids(body, "values"));
     }
 
     @Test
@@ -70,20 +69,14 @@ class DataFilesTest {
     }
 
     @Test
-    void playersGetOneJetpackSlotAndTwoTankSlots() throws IOException {
-        JsonObject jetpack = read("sa_jetpack_curio_compat/accessories/slot/" + JetpackItems.JETPACK_SLOT + ".json");
-        JsonObject tank = read("sa_jetpack_curio_compat/accessories/slot/" + JetpackItems.TANK_SLOT + ".json");
-        assertEquals(1, jetpack.get("amount").getAsInt());
-        assertEquals(2, tank.get("amount").getAsInt());
-        for (JsonObject slot : new JsonObject[] {jetpack, tank}) {
-            assertEquals("set", slot.get("operation").getAsString());
-            assertEquals("accessories:tag", slot.getAsJsonArray("validators").get(0).getAsString());
+    void playersGetOneJetpackSlotAndTheTankSlot() throws IOException {
+        assertEquals(1, read("sa_jetpack_curio_compat/curios/slots/jetpack.json").get("size").getAsInt());
+        assertEquals(2, read("sa_jetpack_curio_compat/curios/slots/tank.json").get("size").getAsInt());
+        for (String slot : new String[] {JetpackItems.JETPACK_SLOT, JetpackItems.TANK_SLOT}) {
+            JsonObject entities = read("sa_jetpack_curio_compat/curios/entities/" + slot + ".json");
+            assertEquals("minecraft:player", entities.getAsJsonArray("entities").get(0).getAsString());
+            assertEquals(slot, entities.getAsJsonArray("slots").get(0).getAsString());
         }
-        JsonObject players = read("sa_jetpack_curio_compat/accessories/entity/players.json");
-        assertEquals("minecraft:player", players.getAsJsonArray("entities").get(0).getAsString());
-        Set<String> slots = new HashSet<>();
-        players.getAsJsonArray("slots").forEach(e -> slots.add(e.getAsString()));
-        assertEquals(Set.of(JetpackItems.JETPACK_SLOT, JetpackItems.TANK_SLOT), slots);
     }
 
     @Test
@@ -91,14 +84,35 @@ class DataFilesTest {
         Set<String> expected = strings(JetpackItems.FUELING_TANKS);
         expected.addAll(strings(JetpackItems.FILLING_TANKS));
         expected.add(JetpackItems.CREATIVE_TANK.toString());
-        assertEquals(expected, ids(read("accessories/tags/item/tank.json"), "values"));
+        assertEquals(expected, ids(read("curios/tags/item/tank.json"), "values"));
     }
 
+    /**
+     * With the Accessories Compatibility Layer, a Curios-only slot would start at 1 and get no group, so the mod's
+     * Accessories files give both slots the same size as in Curios, the same icon, and a group.
+     */
     @Test
-    void noCuriosSlotFilesAreLeft() {
-        for (String path : new String[] {"curios/tags/item/body.json", "curios/tags/item/tank.json",
-                "sa_jetpack_curio_compat/curios/slots/body.json", "sa_jetpack_curio_compat/curios/slots/tank.json"}) {
-            assertNull(DataFilesTest.class.getResourceAsStream("/data/" + path), "left over: data/" + path);
+    void theAccessoriesSlotsMatchTheCuriosOnes() throws IOException {
+        for (String slot : new String[] {JetpackItems.JETPACK_SLOT, JetpackItems.TANK_SLOT}) {
+            JsonObject curios = read("sa_jetpack_curio_compat/curios/slots/" + slot + ".json");
+            JsonObject acc = read("sa_jetpack_curio_compat/accessories/slot/" + slot + ".json");
+            assertFalse(acc.get("replace").getAsBoolean(), slot);
+            assertEquals(curios.get("size").getAsInt(), acc.get("amount").getAsInt(), slot);
+            assertEquals("set", acc.get("operation").getAsString(), slot);
+            assertEquals(curios.get("icon").getAsString(), acc.get("icon").getAsString(), slot);
         }
+        JsonObject players = read("sa_jetpack_curio_compat/accessories/entity/players.json");
+        assertEquals("minecraft:player", players.getAsJsonArray("entities").get(0).getAsString());
+        assertEquals(Set.of(JetpackItems.JETPACK_SLOT, JetpackItems.TANK_SLOT), strings(players, "slots"));
+        assertEquals(Set.of(JetpackItems.JETPACK_SLOT),
+                strings(read("sa_jetpack_curio_compat/accessories/group/chest.json"), "slots"));
+        assertEquals(Set.of(JetpackItems.TANK_SLOT),
+                strings(read("sa_jetpack_curio_compat/accessories/group/leg.json"), "slots"));
+    }
+
+    private static Set<String> strings(JsonObject obj, String key) {
+        Set<String> out = new HashSet<>();
+        obj.getAsJsonArray(key).forEach(e -> out.add(e.getAsString()));
+        return out;
     }
 }

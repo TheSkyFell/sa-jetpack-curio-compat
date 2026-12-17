@@ -1,6 +1,8 @@
 {
+  "curios.identifier.jetpack": "Jetpack",
+  "curios.identifier.tank": "Tank",
+  "tag.item.curios.jetpack": "Jetpacks",
+  "tag.item.curios.tank": "Tanks",
   "accessories.slot.jetpack": "Jetpack",
-  "accessories.slot.tank": "Tank",
-  "tag.item.accessories.jetpack": "Jetpacks",
-  "tag.item.accessories.tank": "Tanks"
+  "accessories.slot.tank": "Tank"
 }

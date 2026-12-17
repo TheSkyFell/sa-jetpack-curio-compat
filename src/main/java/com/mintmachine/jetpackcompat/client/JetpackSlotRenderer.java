@@ -5,9 +5,6 @@ import static com.mintmachine.jetpackcompat.JetpackItems.chestHoldsJetpack;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import io.wispforest.accessories.api.client.AccessoriesRendererRegistry;
-import io.wispforest.accessories.api.client.AccessoryRenderer;
-import io.wispforest.accessories.api.slot.SlotReference;
 import net.furtitwo.createstuffadditions.client.equipment.ArmorModelCache;
 import net.furtitwo.createstuffadditions.client.equipment.ChestplateVisual;
 import net.furtitwo.createstuffadditions.client.equipment.ChestplateVisuals;
@@ -18,6 +15,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -27,14 +25,17 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import top.theillusivec4.curios.api.SlotContext;
+import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
+import top.theillusivec4.curios.api.client.ICurioRenderer;
 
 /**
- * Draws a Stuff 'N Additions jetpack worn in the Jetpack slot as Create SA draws it in the chest slot: the armour
+ * Draws a Stuff 'N Additions jetpack worn in the Curios Jetpack slot as Create SA draws it in the chest slot: the armour
  * model (Create SA's own, from its cache) with the item's texture, then the propellers and cogs on the back, which
  * spin while flying. Nothing is drawn while the chest slot holds a jetpack: that one is worn and drawn instead, and
- * the Jetpack-slot one doesn't fly. Accessories' own render toggle for the slot hides it as usual.
+ * the Jetpack-slot one doesn't fly. Curios' own render toggle for the slot hides it as usual.
  */
-final class JetpackSlotRenderer implements AccessoryRenderer {
+final class JetpackSlotRenderer implements ICurioRenderer {
     private static final JetpackSlotRenderer INSTANCE = new JetpackSlotRenderer();
 
     private JetpackSlotRenderer() {}
@@ -44,17 +45,17 @@ final class JetpackSlotRenderer implements AccessoryRenderer {
         for (ResourceLocation id : SA_JETPACKS) {
             Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(null);
             if (item instanceof FuelableChestplateItem) {
-                AccessoriesRendererRegistry.registerRenderer(item, () -> INSTANCE);
+                CuriosRendererRegistry.register(item, () -> INSTANCE);
             }
         }
     }
 
     @Override
-    public <M extends LivingEntity> void render(ItemStack stack, SlotReference reference, PoseStack ms,
-            EntityModel<M> model, MultiBufferSource buffer, int light, float limbSwing, float limbSwingAmount,
-            float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
-        LivingEntity entity = reference.entity();
-        if (!(model instanceof HumanoidModel<?> humanoid)
+    public <T extends LivingEntity, M extends EntityModel<T>> void render(ItemStack stack, SlotContext slotContext,
+            PoseStack ms, RenderLayerParent<T, M> parent, MultiBufferSource buffer, int light, float limbSwing,
+            float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+        LivingEntity entity = slotContext.entity();
+        if (!(parent.getModel() instanceof HumanoidModel<?> humanoid)
                 || !(stack.getItem() instanceof FuelableChestplateItem item) || chestHoldsJetpack(entity)) {
             return;
         }
