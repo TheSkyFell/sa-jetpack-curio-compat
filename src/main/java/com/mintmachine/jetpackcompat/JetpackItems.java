@@ -2,21 +2,19 @@ package com.mintmachine.jetpackcompat;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
+import io.wispforest.accessories.api.AccessoriesCapability;
+import io.wispforest.accessories.api.AccessoriesContainer;
+import io.wispforest.accessories.impl.ExpandedSimpleContainer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
-import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 /**
  * Item ids and small helpers shared by the server and client halves. Ids are compared as {@link ResourceLocation}s
@@ -28,7 +26,7 @@ public final class JetpackItems {
     public static final Set<ResourceLocation> FILLING_TANKS = ids(
             "create_sa:small_filling_tank", "create_sa:medium_filling_tank", "create_sa:large_filling_tank");
     public static final ResourceLocation CREATIVE_TANK = ResourceLocation.parse("create_sa:creative_filling_tank");
-    /** Stuff 'N Additions' chestplate jetpacks, which this mod flies and draws from the Curios Body slot. */
+    /** Stuff 'N Additions' chestplate jetpacks, which this mod flies and draws from the Jetpack slot. */
     public static final Set<ResourceLocation> SA_JETPACKS = ids(
             "create_sa:copper_jetpack_chestplate", "create_sa:andesite_jetpack_chestplate",
             "create_sa:brass_jetpack_chestplate", "create_sa:netherite_jetpack_chestplate");
@@ -38,7 +36,7 @@ public final class JetpackItems {
 
     public static final String TANK_SLOT = "tank";
     public static final String BELT_SLOT = "belt";
-    public static final String BODY_SLOT = "body";
+    public static final String JETPACK_SLOT = "jetpack";
 
     private JetpackItems() {}
 
@@ -66,29 +64,36 @@ public final class JetpackItems {
         return NJ_JETPACK.equals(id) || SA_JETPACKS.contains(id);
     }
 
-    /** True if the chest armour slot holds a jetpack, which then flies instead of a body-slot one. */
+    /** True if the chest armour slot holds a jetpack, which then flies instead of a Jetpack-slot one. */
     public static boolean chestHoldsJetpack(LivingEntity entity) {
         return isChestJetpack(idOf(entity.getItemBySlot(EquipmentSlot.CHEST)));
     }
 
-    /** The non-empty stacks in one of the player's Curios slot types (empty if the slot type doesn't exist). */
-    public static List<ItemStack> curioStacks(Player player, String slotId) {
-        return curioStacks(CuriosApi.getCuriosInventory(player), slotId);
+    /**
+     * The non-empty stacks in one of the entity's Accessories slot types (empty if the entity or slot type has none).
+     * With the Accessories Compatibility Layer, Curios slots (such as Belt) are Accessories slots too.
+     */
+    public static List<ItemStack> accessoryStacks(LivingEntity entity, String slotName) {
+        return accessoryStacks(AccessoriesCapability.get(entity), slotName);
     }
 
-    /** As {@link #curioStacks(Player, String)}, for a Curios inventory already looked up. */
-    public static List<ItemStack> curioStacks(Optional<ICuriosItemHandler> curios, String slotId) {
+    /** As {@link #accessoryStacks(LivingEntity, String)}, for a capability already looked up (may be null). */
+    public static List<ItemStack> accessoryStacks(AccessoriesCapability capability, String slotName) {
         List<ItemStack> out = new ArrayList<>();
-        curios.flatMap(inv -> inv.getStacksHandler(slotId))
-                .ifPresent(handler -> {
-                    IDynamicStackHandler stacks = handler.getStacks();
-                    for (int i = 0; i < stacks.getSlots(); i++) {
-                        ItemStack s = stacks.getStackInSlot(i);
-                        if (!s.isEmpty()) {
-                            out.add(s);
-                        }
-                    }
-                });
+        if (capability == null) {
+            return out;
+        }
+        AccessoriesContainer container = capability.getContainers().get(slotName);
+        if (container == null) {
+            return out;
+        }
+        ExpandedSimpleContainer stacks = container.getAccessories();
+        for (int i = 0; i < stacks.getContainerSize(); i++) {
+            ItemStack s = stacks.getItem(i);
+            if (!s.isEmpty()) {
+                out.add(s);
+            }
+        }
         return out;
     }
 

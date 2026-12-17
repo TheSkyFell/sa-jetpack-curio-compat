@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "amount": 1,
+  "operation": "set",
+  "order": 770,
+  "icon": "sa_jetpack_curio_compat:gui/slot/jetpack",
+  "validators": [
+    "accessories:tag"
+  ]
+}

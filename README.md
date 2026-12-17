@@ -1,18 +1,20 @@
-# Create: Stuff 'N Additions Jetpack Curio Compat
+# Create: Stuff 'N Additions Jetpack Accessories Compat
 
 A NeoForge 1.21.1 mod, made for the Create: Mint & Machine modpack. Mod ID: `sa_jetpack_curio_compat`.
 
-Curios support for the jetpacks of Create: Stuff 'N Additions 2.1.5 (or later) and Create Stuff & Netherite Additions. It replaces Create SA Curios Jetpacks, which Stuff 'N Additions 2.1.5 broke.
+Accessories support for the jetpacks of Create: Stuff 'N Additions 2.1.5 (or later) and Create Stuff & Netherite Additions. It replaces Create SA Curios Jetpacks, which Stuff 'N Additions 2.1.5 broke.
 
-- Every jetpack goes in the Curios Body slot (1 slot): Stuff 'N Additions' copper, andesite, brass and netherite jetpacks, its Curios Jetpack (moved there from the Back slot), and the Netherite Jetpack.
-- The copper, andesite, brass and netherite jetpacks fly from the Body slot exactly as from the chest, and show on the player with their propellers. While the chest slot is empty they give their armour, toughness and knockback resistance (not their enchantments). With a jetpack in the chest slot, that one flies and shows instead.
-- Adds a Curios Tank slot (2 slots) for Stuff 'N Additions tanks. From 2.1.5 the tanks refuel a jetpack in the chest or Body slot themselves, from the inventory or any Curios slot.
+- Adds an Accessories **Jetpack** slot (1 slot) that takes every jetpack: Stuff 'N Additions' copper, andesite, brass and netherite jetpacks, its Curios Jetpack (moved there from the Back slot), and the Netherite Jetpack.
+- The copper, andesite, brass and netherite jetpacks fly from the Jetpack slot exactly as from the chest, and show on the player with their propellers. While the chest slot is empty they give their armour, toughness and knockback resistance (not their enchantments). With a jetpack in the chest slot, that one flies and shows instead.
+- Adds an Accessories **Tank** slot (2 slots) for Stuff 'N Additions tanks. From 2.1.5 the tanks refuel a jetpack in the chest or Jetpack slot themselves, from the inventory or any accessory slot.
 - The Netherite Jetpack and Exoskeleton refuel from Stuff 'N Additions tanks.
-- The Netherite Jetpack flies from the Curios Body slot.
+- The Netherite Jetpack flies from the Jetpack slot.
 
 **Settings:** none
 
-Needs Curios and Create: Stuff 'N Additions 2.1.5 or later. Remove Create SA Curios Jetpacks: the game warns at startup while it's installed.
+Needs Accessories, the Accessories Compatibility Layer (Stuff 'N Additions looks for jetpacks and tanks through Curios, and the layer shows it the Accessories slots) and Create: Stuff 'N Additions 2.1.5 or later. Remove Create SA Curios Jetpacks: the game warns at startup while it's installed.
+
+Up to 1.1.0 this was "Jetpack Curio Compat" and used Curios' Body slot. A jetpack still in that slot (now Accessories' Cape slot) doesn't fly from there; move it to the Jetpack slot.
 
 ## Reporting a problem
 

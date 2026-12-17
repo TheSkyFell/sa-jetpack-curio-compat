@@ -1,8 +1,8 @@
 package com.mintmachine.jetpackcompat.client;
 
-import static com.mintmachine.jetpackcompat.JetpackItems.BODY_SLOT;
+import static com.mintmachine.jetpackcompat.JetpackItems.JETPACK_SLOT;
 import static com.mintmachine.jetpackcompat.JetpackItems.NJ_JETPACK;
-import static com.mintmachine.jetpackcompat.JetpackItems.curioStacks;
+import static com.mintmachine.jetpackcompat.JetpackItems.accessoryStacks;
 import static com.mintmachine.jetpackcompat.JetpackItems.idOf;
 import static com.mintmachine.jetpackcompat.JetpackItems.isChestJetpack;
 
@@ -27,10 +27,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Client half. Draws Stuff 'N Additions jetpacks worn in the Curios Body slot ({@link BodyJetpackRenderer}).
+ * Client half. Draws Stuff 'N Additions jetpacks worn in the Jetpack slot ({@link JetpackSlotRenderer}).
  *
- * <p>Also lets the Netherite Jetpack fly from the Curios Body slot. create_nj's fly key (Space by default)
- * only switches on a jetpack in the chest armour slot. While a body-slot Netherite Jetpack is worn (and the chest
+ * <p>Also lets the Netherite Jetpack fly from the Jetpack slot. create_nj's fly key (Space by default)
+ * only switches on a jetpack in the chest armour slot. While a Jetpack-slot Netherite Jetpack is worn (and the chest
  * slot holds no jetpack), this reads the same key, tells the server when it changes, sets the jetpack's "flight" flag
  * on this client's copy so thrust starts without waiting for the server, and runs create_nj's jetpack tick every
  * client tick (movement happens on the player's own client).
@@ -40,7 +40,7 @@ public final class JetpackCurioCompatClient {
     private static boolean lastSent;
 
     public JetpackCurioCompatClient(IEventBus modBus) {
-        modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(BodyJetpackRenderer::register));
+        modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(JetpackSlotRenderer::register));
         if (ModList.get().isLoaded("create_nj")) {
             NeoForge.EVENT_BUS.addListener(JetpackCurioCompatClient::onClientTick);
         }
@@ -58,7 +58,7 @@ public final class JetpackCurioCompatClient {
         }
 
         ResourceLocation chestId = idOf(player.getItemBySlot(EquipmentSlot.CHEST));
-        ItemStack jetpack = isChestJetpack(chestId) ? null : bodyNjJetpack(player);
+        ItemStack jetpack = isChestJetpack(chestId) ? null : slotNjJetpack(player);
         KeyMapping fly = CreateNjModKeyMappings.FLY;
         boolean down = jetpack != null && fly != null && fly.isDown();
         if (down != lastSent) {
@@ -71,8 +71,8 @@ public final class JetpackCurioCompatClient {
         NjFlight.tick(player, jetpack, down);
     }
 
-    private static ItemStack bodyNjJetpack(LocalPlayer player) {
-        for (ItemStack s : curioStacks(player, BODY_SLOT)) {
+    private static ItemStack slotNjJetpack(LocalPlayer player) {
+        for (ItemStack s : accessoryStacks(player, JETPACK_SLOT)) {
             if (NJ_JETPACK.equals(idOf(s))) {
                 return s;
             }

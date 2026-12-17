@@ -5,7 +5,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Runs create_nj's own jetpack tick for a Netherite Jetpack worn in the Curios Body slot (create_nj only ticks its
+ * Runs create_nj's own jetpack tick for a Netherite Jetpack worn in the Jetpack slot (create_nj only ticks its
  * jetpack in the chest armour slot). On the server it uses fuel and resets fall damage; on the player's own client
  * it moves the player. Only touched when create_nj is installed.
  */
@@ -28,7 +28,7 @@ public final class NjFlight {
             failed = true;
             JetpackCurioCompat.LOG.error(
                     "[{}] create_nj's JetpackTickEventProcedure isn't usable, so the Netherite Jetpack "
-                    + "won't fly from the Curios Body slot: {}", JetpackCurioCompat.MOD_ID, e.toString());
+                    + "won't fly from the Jetpack slot: {}", JetpackCurioCompat.MOD_ID, e.toString());
         }
     }
 }

@@ -11,7 +11,7 @@ displayURL="https://github.com/TheSkyFell/sa-jetpack-curio-compat"
 authors="${mod_authors}"
 credits="Made for the Create: Mint & Machine modpack"
 description='''
-Curios support for the jetpacks of Create Stuff 'N Additions 2.1.5 and Create Stuff & Netherite Additions, in place of Create SA Curios Jetpacks. Every jetpack goes in the Curios Body slot, including Stuff 'N Additions' Curios Jetpack (moved from the Back slot); the copper, andesite, brass and netherite jetpacks fly and show from there and give their armour while the chest slot is empty. Adds a Curios Tank slot for Stuff 'N Additions tanks, lets the Netherite Jetpack and Netherite Exoskeleton refuel from those tanks, and lets the Netherite Jetpack fly from the Body slot.
+Accessories support for the jetpacks of Create Stuff 'N Additions 2.1.5 and Create Stuff & Netherite Additions, in place of Create SA Curios Jetpacks. Adds a Jetpack slot that takes every jetpack, including Stuff 'N Additions' Curios Jetpack (moved from the Back slot); the copper, andesite, brass and netherite jetpacks fly and show from there and give their armour while the chest slot is empty. Adds a Tank slot for Stuff 'N Additions tanks, lets the Netherite Jetpack and Netherite Exoskeleton refuel from those tanks, and lets the Netherite Jetpack fly from the Jetpack slot. Needs Accessories, and the Accessories Compatibility Layer so Stuff 'N Additions (a Curios mod) sees the new slots.
 '''
 
 [[dependencies.${mod_id}]]
@@ -29,9 +29,17 @@ Curios support for the jetpacks of Create Stuff 'N Additions 2.1.5 and Create St
     side="BOTH"
 
 [[dependencies.${mod_id}]]
-    modId="curios"
+    modId="accessories"
     type="required"
-    versionRange="[9,)"
+    versionRange="[1.1.0-beta.53,)"
+    ordering="NONE"
+    side="BOTH"
+
+# Stuff 'N Additions finds worn jetpacks and tanks through Curios; the layer shows it the Accessories slots
+[[dependencies.${mod_id}]]
+    modId="accessories_compat_layer"
+    type="required"
+    versionRange="[0.1.13,)"
     ordering="NONE"
     side="BOTH"
 

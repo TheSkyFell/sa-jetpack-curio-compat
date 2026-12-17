@@ -1,14 +1,14 @@
 package com.mintmachine.jetpackcompat;
 
 import static com.mintmachine.jetpackcompat.JetpackItems.BELT_SLOT;
-import static com.mintmachine.jetpackcompat.JetpackItems.BODY_SLOT;
 import static com.mintmachine.jetpackcompat.JetpackItems.CREATIVE_TANK;
 import static com.mintmachine.jetpackcompat.JetpackItems.FILLING_TANKS;
 import static com.mintmachine.jetpackcompat.JetpackItems.FUELING_TANKS;
+import static com.mintmachine.jetpackcompat.JetpackItems.JETPACK_SLOT;
 import static com.mintmachine.jetpackcompat.JetpackItems.NJ_EXOSKELETON;
 import static com.mintmachine.jetpackcompat.JetpackItems.NJ_JETPACK;
 import static com.mintmachine.jetpackcompat.JetpackItems.TANK_SLOT;
-import static com.mintmachine.jetpackcompat.JetpackItems.curioStacks;
+import static com.mintmachine.jetpackcompat.JetpackItems.accessoryStacks;
 import static com.mintmachine.jetpackcompat.JetpackItems.getNumber;
 import static com.mintmachine.jetpackcompat.JetpackItems.idOf;
 import static com.mintmachine.jetpackcompat.JetpackItems.isChestJetpack;
@@ -17,8 +17,8 @@ import static com.mintmachine.jetpackcompat.JetpackItems.setNumber;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
+import io.wispforest.accessories.api.AccessoriesCapability;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -29,14 +29,12 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 /**
  * Server side, every player tick: create_nj's Netherite Jetpack and Exoskeleton refuel from Stuff 'N Additions
- * tanks, and a body-slot Netherite Jetpack flies. (Stuff 'N Additions' own jetpacks need no refuelling here: from
+ * tanks, and a Jetpack-slot Netherite Jetpack flies. (Stuff 'N Additions' own jetpacks need no refuelling here: from
  * create_sa 2.1.5 its tanks fill any jetpack in the chest or a Curios slot themselves, from the inventory or any
- * Curios slot.)
+ * Curios slot, and with the Accessories Compatibility Layer every Accessories slot counts as a Curios slot.)
  */
 final class JetpackRefuel {
     static final int NJ_MAX = 6400;          // create_nj's tagFuel/tagWater capacity
@@ -53,16 +51,16 @@ final class JetpackRefuel {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         ResourceLocation chestId = idOf(chest);
         // Looked up once for the three slot types read below
-        Optional<ICuriosItemHandler> curios = CuriosApi.getCuriosInventory(player);
-        ItemStack bodyNj = null;
-        for (ItemStack s : curioStacks(curios, BODY_SLOT)) {
+        AccessoriesCapability accessories = AccessoriesCapability.get(player);
+        ItemStack slotNj = null;
+        for (ItemStack s : accessoryStacks(accessories, JETPACK_SLOT)) {
             if (NJ_JETPACK.equals(idOf(s))) {
-                bodyNj = s;
+                slotNj = s;
                 break;
             }
         }
         boolean chestNj = NJ_JETPACK.equals(chestId) || NJ_EXOSKELETON.equals(chestId);
-        if (!chestNj && bodyNj == null) {
+        if (!chestNj && slotNj == null) {
             return;
         }
 
@@ -73,17 +71,17 @@ final class JetpackRefuel {
                 njTanks.add(s);
             }
         }
-        njTanks.addAll(tanksIn(curioStacks(curios, BELT_SLOT)));
-        njTanks.addAll(tanksIn(curioStacks(curios, TANK_SLOT)));
+        njTanks.addAll(tanksIn(accessoryStacks(accessories, BELT_SLOT)));
+        njTanks.addAll(tanksIn(accessoryStacks(accessories, TANK_SLOT)));
         if (chestNj) {
             refuelNj(chest, njTanks);
         }
-        if (bodyNj != null) {
-            refuelNj(bodyNj, njTanks);
+        if (slotNj != null) {
+            refuelNj(slotNj, njTanks);
         }
 
-        if (bodyNj != null && !isChestJetpack(chestId) && JetpackCurioCompat.createNjLoaded) {
-            NjFlight.tick(player, bodyNj, JetpackCurioCompat.isFlying(player));
+        if (slotNj != null && !isChestJetpack(chestId) && JetpackCurioCompat.createNjLoaded) {
+            NjFlight.tick(player, slotNj, JetpackCurioCompat.isFlying(player));
         }
     }
 

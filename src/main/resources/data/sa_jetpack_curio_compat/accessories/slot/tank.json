@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "amount": 2,
+  "operation": "set",
+  "order": 990,
+  "icon": "sa_jetpack_curio_compat:gui/slot/tank",
+  "validators": [
+    "accessories:tag"
+  ]
+}
