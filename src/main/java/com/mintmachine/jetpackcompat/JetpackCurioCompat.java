@@ -35,9 +35,9 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * (since 2.1.4b), so without this they never refuel.</li>
  * <li>The Netherite Jetpack flies from the Curios Jetpack slot.</li>
  * </ol>
- * With Accessories and the Accessories Compatibility Layer, both slots are Accessories slots: the layer turns the Curios
- * slots, tags, item tick and renderer into Accessories ones, and the mod's own Accessories slot files give them their
- * size, icon and group. Without Accessories those files are ignored.
+ * With Accessories and the Accessories Compatibility Layer, both slots are Accessories slots: the layer turns the
+ * Curios slots, tags, item tick and renderer into Accessories ones, and the mod's own Accessories slot files give them
+ * their size, icon and group. Without Accessories those files are ignored.
  */
 @Mod(JetpackCurioCompat.MOD_ID)
 public final class JetpackCurioCompat {

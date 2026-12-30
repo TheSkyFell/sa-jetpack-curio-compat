@@ -46,8 +46,10 @@ final class JetpackSlotFlight implements ICurioItem {
         try {
             tickWorn = findTickWorn(FuelableChestplateItem.class);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            JetpackCurioCompat.LOG.error("Create SA's jetpack flight method wasn't found, so jetpacks won't fly from the "
-                    + "Curios Jetpack slot. This version is made for Create SA 2.1.5.", e);
+            JetpackCurioCompat.LOG.error(
+                    "Create SA's jetpack flight method wasn't found, so jetpacks won't fly from the "
+                            + "Curios Jetpack slot. This version is made for Create SA 2.1.5.",
+                    e);
             return;
         }
         JetpackSlotFlight curio = new JetpackSlotFlight(tickWorn);

@@ -30,10 +30,10 @@ import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 import top.theillusivec4.curios.api.client.ICurioRenderer;
 
 /**
- * Draws a Stuff 'N Additions jetpack worn in the Curios Jetpack slot as Create SA draws it in the chest slot: the armour
- * model (Create SA's own, from its cache) with the item's texture, then the propellers and cogs on the back, which
- * spin while flying. Nothing is drawn while the chest slot holds a jetpack: that one is worn and drawn instead, and
- * the Jetpack-slot one doesn't fly. Curios' own render toggle for the slot hides it as usual.
+ * Draws a Stuff 'N Additions jetpack worn in the Curios Jetpack slot as Create SA draws it in the chest slot: the
+ * armour model (Create SA's own, from its cache) with the item's texture, then the propellers and cogs on the back,
+ * which spin while flying. Nothing is drawn while the chest slot holds a jetpack: that one is worn and drawn instead,
+ * and the Jetpack-slot one doesn't fly. Curios' own render toggle for the slot hides it as usual.
  */
 final class JetpackSlotRenderer implements ICurioRenderer {
     private static final JetpackSlotRenderer INSTANCE = new JetpackSlotRenderer();
