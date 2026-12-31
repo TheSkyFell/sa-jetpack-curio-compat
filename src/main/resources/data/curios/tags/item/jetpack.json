@@ -6,6 +6,8 @@
     { "id": "create_sa:brass_jetpack_chestplate", "required": false },
     { "id": "create_sa:netherite_jetpack_chestplate", "required": false },
     { "id": "create_sa:curios_jetpack", "required": false },
-    { "id": "create_nj:netherite_jetpack_chestplate", "required": false }
+    { "id": "create_nj:netherite_jetpack_chestplate", "required": false },
+    { "id": "create_jetpack:jetpack", "required": false },
+    { "id": "create_jetpack:netherite_jetpack", "required": false }
   ]
 }

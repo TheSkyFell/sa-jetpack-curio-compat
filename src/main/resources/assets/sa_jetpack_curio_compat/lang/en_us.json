@@ -1,8 +1,6 @@
 {
   "curios.identifier.jetpack": "Jetpack",
-  "curios.identifier.tank": "Tank",
   "tag.item.curios.jetpack": "Jetpacks",
-  "tag.item.curios.tank": "Tanks",
   "accessories.slot.jetpack": "Jetpack",
-  "accessories.slot.tank": "Tank"
+  "message.sa_jetpack_curio_compat.tank_slot_gone": "The Tank slot is gone. Your tanks are back in your inventory, where they refill your gear just the same."
 }

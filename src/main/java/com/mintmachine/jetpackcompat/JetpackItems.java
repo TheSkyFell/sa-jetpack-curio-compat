@@ -32,11 +32,13 @@ public final class JetpackItems {
     public static final Set<ResourceLocation> SA_JETPACKS = ids(
             "create_sa:copper_jetpack_chestplate", "create_sa:andesite_jetpack_chestplate",
             "create_sa:brass_jetpack_chestplate", "create_sa:netherite_jetpack_chestplate");
+    /** Create Jetpack's: they fly from the slot by themselves; this mod gives them the slot and draws them. */
+    public static final Set<ResourceLocation> AIR_JETPACKS = ids(
+            "create_jetpack:jetpack", "create_jetpack:netherite_jetpack");
     public static final ResourceLocation NJ_JETPACK = ResourceLocation.parse("create_nj:netherite_jetpack_chestplate");
     public static final ResourceLocation NJ_EXOSKELETON =
             ResourceLocation.parse("create_nj:netherite_exoskeleton_chestplate");
 
-    public static final String TANK_SLOT = "tank";
     public static final String BELT_SLOT = "belt";
     public static final String JETPACK_SLOT = "jetpack";
 

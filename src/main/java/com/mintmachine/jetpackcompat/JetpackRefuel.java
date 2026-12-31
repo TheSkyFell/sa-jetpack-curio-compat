@@ -7,7 +7,6 @@ import static com.mintmachine.jetpackcompat.JetpackItems.FILLING_TANKS;
 import static com.mintmachine.jetpackcompat.JetpackItems.FUELING_TANKS;
 import static com.mintmachine.jetpackcompat.JetpackItems.NJ_EXOSKELETON;
 import static com.mintmachine.jetpackcompat.JetpackItems.NJ_JETPACK;
-import static com.mintmachine.jetpackcompat.JetpackItems.TANK_SLOT;
 import static com.mintmachine.jetpackcompat.JetpackItems.curioStacks;
 import static com.mintmachine.jetpackcompat.JetpackItems.getNumber;
 import static com.mintmachine.jetpackcompat.JetpackItems.idOf;
@@ -52,7 +51,7 @@ final class JetpackRefuel {
     static void tick(ServerPlayer player) {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         ResourceLocation chestId = idOf(chest);
-        // Looked up once for the three slot types read below
+        // Looked up once for the two slot types read below
         Optional<ICuriosItemHandler> curios = CuriosApi.getCuriosInventory(player);
         ItemStack slotNj = null;
         for (ItemStack s : curioStacks(curios, JETPACK_SLOT)) {
@@ -74,7 +73,6 @@ final class JetpackRefuel {
             }
         }
         njTanks.addAll(tanksIn(curioStacks(curios, BELT_SLOT)));
-        njTanks.addAll(tanksIn(curioStacks(curios, TANK_SLOT)));
         if (chestNj) {
             refuelNj(chest, njTanks);
         }

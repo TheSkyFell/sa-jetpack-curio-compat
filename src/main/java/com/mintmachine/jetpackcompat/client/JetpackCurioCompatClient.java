@@ -27,7 +27,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Client half. Draws Stuff 'N Additions jetpacks worn in the Curios Jetpack slot ({@link JetpackSlotRenderer}).
+ * Client half. Draws jetpacks worn in the Curios Jetpack slot: Stuff 'N Additions' ({@link JetpackSlotRenderer}) and
+ * Create Jetpack's ({@link AirJetpackRenderer}).
  *
  * <p>Also lets the Netherite Jetpack fly from the Curios Jetpack slot. create_nj's fly key (Space by default)
  * only switches on a jetpack in the chest armour slot. While a Jetpack-slot Netherite Jetpack is worn (and the chest
@@ -40,7 +41,10 @@ public final class JetpackCurioCompatClient {
     private static boolean lastSent;
 
     public JetpackCurioCompatClient(IEventBus modBus) {
-        modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(JetpackSlotRenderer::register));
+        modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> {
+            JetpackSlotRenderer.register();
+            AirJetpackRenderer.register();
+        }));
         if (ModList.get().isLoaded("create_nj")) {
             NeoForge.EVENT_BUS.addListener(JetpackCurioCompatClient::onClientTick);
         }

@@ -57,6 +57,7 @@ class DataFilesTest {
         Set<String> expected = strings(JetpackItems.SA_JETPACKS);
         expected.add(CURIOS_JETPACK);
         expected.add(JetpackItems.NJ_JETPACK.toString());
+        expected.addAll(strings(JetpackItems.AIR_JETPACKS));
         assertEquals(expected, ids(body, "values"));
     }
 
@@ -69,45 +70,30 @@ class DataFilesTest {
     }
 
     @Test
-    void playersGetOneJetpackSlotAndTheTankSlot() throws IOException {
+    void playersGetOneJetpackSlot() throws IOException {
         assertEquals(1, read("sa_jetpack_curio_compat/curios/slots/jetpack.json").get("size").getAsInt());
-        assertEquals(2, read("sa_jetpack_curio_compat/curios/slots/tank.json").get("size").getAsInt());
-        for (String slot : new String[] {JetpackItems.JETPACK_SLOT, JetpackItems.TANK_SLOT}) {
-            JsonObject entities = read("sa_jetpack_curio_compat/curios/entities/" + slot + ".json");
-            assertEquals("minecraft:player", entities.getAsJsonArray("entities").get(0).getAsString());
-            assertEquals(slot, entities.getAsJsonArray("slots").get(0).getAsString());
-        }
-    }
-
-    @Test
-    void theTankSlotTakesEveryTankTheCodeKnows() throws IOException {
-        Set<String> expected = strings(JetpackItems.FUELING_TANKS);
-        expected.addAll(strings(JetpackItems.FILLING_TANKS));
-        expected.add(JetpackItems.CREATIVE_TANK.toString());
-        assertEquals(expected, ids(read("curios/tags/item/tank.json"), "values"));
+        JsonObject entities = read("sa_jetpack_curio_compat/curios/entities/jetpack.json");
+        assertEquals("minecraft:player", entities.getAsJsonArray("entities").get(0).getAsString());
+        assertEquals(JetpackItems.JETPACK_SLOT, entities.getAsJsonArray("slots").get(0).getAsString());
     }
 
     /**
      * With the Accessories Compatibility Layer, a Curios-only slot would start at 1 and get no group, so the mod's
-     * Accessories files give both slots the same size as in Curios, the same icon, and a group.
+     * Accessories files give the slot the same size as in Curios, the same icon, and a group.
      */
     @Test
-    void theAccessoriesSlotsMatchTheCuriosOnes() throws IOException {
-        for (String slot : new String[] {JetpackItems.JETPACK_SLOT, JetpackItems.TANK_SLOT}) {
-            JsonObject curios = read("sa_jetpack_curio_compat/curios/slots/" + slot + ".json");
-            JsonObject acc = read("sa_jetpack_curio_compat/accessories/slot/" + slot + ".json");
-            assertFalse(acc.get("replace").getAsBoolean(), slot);
-            assertEquals(curios.get("size").getAsInt(), acc.get("amount").getAsInt(), slot);
-            assertEquals("set", acc.get("operation").getAsString(), slot);
-            assertEquals(curios.get("icon").getAsString(), acc.get("icon").getAsString(), slot);
-        }
+    void theAccessoriesSlotMatchesTheCuriosOne() throws IOException {
+        JsonObject curios = read("sa_jetpack_curio_compat/curios/slots/jetpack.json");
+        JsonObject acc = read("sa_jetpack_curio_compat/accessories/slot/jetpack.json");
+        assertFalse(acc.get("replace").getAsBoolean());
+        assertEquals(curios.get("size").getAsInt(), acc.get("amount").getAsInt());
+        assertEquals("set", acc.get("operation").getAsString());
+        assertEquals(curios.get("icon").getAsString(), acc.get("icon").getAsString());
         JsonObject players = read("sa_jetpack_curio_compat/accessories/entity/players.json");
         assertEquals("minecraft:player", players.getAsJsonArray("entities").get(0).getAsString());
-        assertEquals(Set.of(JetpackItems.JETPACK_SLOT, JetpackItems.TANK_SLOT), strings(players, "slots"));
+        assertEquals(Set.of(JetpackItems.JETPACK_SLOT), strings(players, "slots"));
         assertEquals(Set.of(JetpackItems.JETPACK_SLOT),
                 strings(read("sa_jetpack_curio_compat/accessories/group/chest.json"), "slots"));
-        assertEquals(Set.of(JetpackItems.TANK_SLOT),
-                strings(read("sa_jetpack_curio_compat/accessories/group/leg.json"), "slots"));
     }
 
     private static Set<String> strings(JsonObject obj, String key) {
